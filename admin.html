@@ -106,7 +106,7 @@ tr.baja td{color:var(--muted)}
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const client = supabase.createClient(EXCELFACIL.url, EXCELFACIL.clave);
-  const TOTAL_LECCIONES = 21;
+  const TOTAL_LECCIONES = 49;   // cambiar si se añaden lecciones al curso
   const WEB = location.origin + location.pathname.replace(/admin\.html$/, '');
   let alumnos = [];
 
