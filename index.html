@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excel Fácil · Entrar</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#EEF4EF;--paper:#fff;--ink:#14301F;--muted:#56695C;--line:#CFDDD2;--green:#1D7A4B;--green-ink:#fff;--green-soft:#DCEFE2;--mark:#FFD03D;--coral:#C8463C;--coral-soft:#FBE3E0;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--text:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root{--bg:#0E1812;--paper:#15231B;--ink:#E4F0E7;--muted:#9BB2A3;--line:#2A3D31;--green:#45C07F;--green-ink:#08150E;--green-soft:#1B3828;--mark:#F2C232;--coral:#F0786E;--coral-soft:#3B1E1B;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:18px;line-height:1.5;
+  display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.tarjeta{width:min(440px,100%);background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px -18px rgba(20,48,31,.4)}
+.marca{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.01em}
+.marca svg{width:64px;height:64px;flex:none}
+p{margin:0}
+.sub{color:var(--muted)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+input{font:inherit;font-size:19px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+input:focus{outline:3px solid var(--mark);outline-offset:1px;border-color:var(--green)}
+.ver{display:flex;gap:8px;align-items:center;font-weight:400;flex-direction:row;color:var(--muted);font-size:16px}
+.ver input{width:22px;height:22px}
+button{font:inherit;cursor:pointer}
+.principal{background:var(--green);color:var(--green-ink);border:0;border-radius:14px;min-height:58px;font-size:21px;font-weight:700}
+.principal:disabled{opacity:.6;cursor:wait}
+.error{background:var(--coral-soft);color:var(--coral);border-radius:12px;padding:10px 14px;font-weight:700}
+.nota{font-size:15px;color:var(--muted)}
+.cargando{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.cargando svg{width:84px;height:84px;animation:salto 1s ease-in-out infinite}
+@keyframes salto{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="tarjeta" id="caja">
+  <div class="marca">
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <rect x="6" y="10" width="64" height="58" rx="12" fill="var(--paper)" stroke="var(--green)" stroke-width="5"/>
+      <circle cx="29" cy="35" r="5" fill="var(--ink)"/><circle cx="49" cy="35" r="5" fill="var(--ink)"/>
+      <path d="M30 48 Q39 56 48 48" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <rect x="63" y="61" width="12" height="12" rx="2" fill="var(--green)" stroke="var(--paper)" stroke-width="2"/>
+    </svg>
+    Excel Fácil
+  </div>
+
+  <section id="vistaEntrar" hidden>
+    <form id="formEntrar" style="display:flex;flex-direction:column;gap:16px">
+      <p class="sub">Hola, soy <b>Celia</b>. Escribe tu correo y tu contraseña para empezar el curso.</p>
+      <label for="email">Tu correo
+        <input id="email" type="email" autocomplete="username" inputmode="email" required>
+      </label>
+      <label for="clave">Tu contraseña
+        <input id="clave" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="ver" for="verClave"><input id="verClave" type="checkbox"> Enseñar la contraseña</label>
+      <div class="error" id="error" role="alert" hidden></div>
+      <button class="principal" id="bEntrar" type="submit">Entrar</button>
+      <p class="nota">¿No te acuerdas de la contraseña? Pídesela a quien te dio el acceso al curso.</p>
+    </form>
+  </section>
+
+  <section class="cargando" id="vistaCargando">
+    <p id="textoCargando">Un momento…</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const client = supabase.createClient(EXCELFACIL.url, EXCELFACIL.clave);
+  const MENSAJES = {
+    'Invalid login credentials': 'El correo o la contraseña no son correctos. Revisa que estén bien escritos.',
+    'Email not confirmed': 'Esta cuenta todavía no está activada. Avisa a quien te dio el acceso.',
+    'User is banned': 'Tu acceso al curso está dado de baja. Si crees que es un error, avisa a quien te dio el acceso.'
+  };
+  function verEntrar(msg) {
+    $('#vistaCargando').hidden = true; $('#vistaEntrar').hidden = false;
+    $('#error').hidden = !msg; $('#error').textContent = msg || '';
+    $('#bEntrar').disabled = false; $('#bEntrar').textContent = 'Entrar';
+    setTimeout(() => $('#email').focus(), 50);
+  }
+  function verCargando(t) { $('#vistaEntrar').hidden = true; $('#vistaCargando').hidden = false; $('#textoCargando').textContent = t; }
+
+  $('#verClave').onchange = e => { $('#clave').type = e.target.checked ? 'text' : 'password'; };
+  $('#formEntrar').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('#bEntrar').disabled = true; $('#bEntrar').textContent = 'Entrando…';
+    const { error } = await client.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#clave').value });
+    if (error) { verEntrar(MENSAJES[error.message] || 'No se ha podido entrar: ' + error.message); return; }
+    abrirCurso();
+  });
+
+  async function salir() { try { await client.auth.signOut(); } catch (e) {} location.replace('./'); }
+
+  async function abrirCurso() {
+    verCargando('Preparando tu curso…');
+    const { data: yo, error: e1 } = await client.rpc('entrar');
+    if (e1 || !yo) { await client.auth.signOut(); verEntrar('Tu acceso al curso no está activo. Avisa a quien te dio el acceso.'); return; }
+    const uid = (await client.auth.getUser()).data.user.id;
+    const [{ data: prog }, { data: html, error: e2 }] = await Promise.all([
+      client.from('progreso').select('datos').eq('user_id', uid).maybeSingle(),
+      client.rpc('obtener_curso')
+    ]);
+    if (e2 || !html) { verEntrar('No se ha podido cargar el curso. Prueba otra vez dentro de un rato.'); return; }
+
+    // El curso guarda aquí el progreso (se manda a la base de datos un momento después de cada cambio).
+    let pendiente = null, temporizador = null;
+    async function mandar() {
+      if (!pendiente) return;
+      const datos = pendiente; pendiente = null;
+      await client.from('progreso').upsert({ user_id: uid, datos, actualizado_at: new Date().toISOString() });
+    }
+    window.ALMACEN = {
+      nombre: yo.nombre,
+      leer: () => (prog && prog.datos) || {},
+      escribir: datos => { pendiente = datos; clearTimeout(temporizador); temporizador = setTimeout(mandar, 800); }
+    };
+    addEventListener('pagehide', () => { clearTimeout(temporizador); mandar(); });
+    window.EXTRA_CAB = [];
+    if (yo.es_admin) window.EXTRA_CAB.push({ texto: 'Alumnos', accion: () => { mandar().finally(() => location.href = 'admin.html'); } });
+    window.EXTRA_CAB.push({ texto: 'Salir', accion: () => { clearTimeout(temporizador); mandar().finally(salir); } });
+
+    document.open();
+    document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' + html);
+    document.close();
+  }
+
+  client.auth.getSession().then(({ data }) => { data.session ? abrirCurso() : verEntrar(); });
+})();
+</script>
+</body>
+</html>
