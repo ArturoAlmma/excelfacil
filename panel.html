@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Excel Fácil · Panel de alumnos</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://egnwyykjequgpotyyhqt.supabase.co wss://egnwyykjequgpotyyhqt.supabase.co; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>/* Que ninguna otra web pueda meter esta dentro de la suya */ if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.innerHTML = ''; } }</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js" integrity="sha384-tuevtT+97g9yLeuT/m52ejUJbc0hzsN6MPLiQEccySreiGjrcgk2tMBJR7/l6HGM" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#EEF4EF;--paper:#fff;--ink:#14301F;--muted:#56695C;--line:#CFDDD2;--head:#E6EEE7;--green:#1D7A4B;--green-ink:#fff;--green-soft:#DCEFE2;--mark:#FFD03D;--mark-soft:#FFF2C2;--coral:#C8463C;--coral-soft:#FBE3E0;
+  --basico:#1D7A4B;--intermedio:#C99A12;--avanzado:#C8463C;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--text:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root{--bg:#0E1812;--paper:#15231B;--ink:#E4F0E7;--muted:#9BB2A3;--line:#2A3D31;--head:#1B2C22;--green:#45C07F;--green-ink:#08150E;--green-soft:#1B3828;--mark:#F2C232;--mark-soft:#3A3115;--coral:#F0786E;--coral-soft:#3B1E1B;
+  --basico:#45C07F;--intermedio:#F2C232;--avanzado:#F0786E;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:17px;line-height:1.5;padding:16px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.marco{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-size:30px;margin:0}
+h2{font-family:var(--display);font-size:22px;margin:0}
+h3{font-family:var(--display);font-size:18px;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700}
+.btn:hover{border-color:var(--green)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.error{background:var(--coral-soft);color:var(--coral);border-radius:10px;padding:10px 14px;font-weight:700}
+.muted{color:var(--muted)}
+.fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ficha{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.ficha .n{font-family:var(--display);font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.ficha .t{color:var(--muted);font-size:15px}
+.caja{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.tabla{overflow-x:auto;border:2px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:16px}
+th{background:var(--head);text-align:left;padding:10px 12px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.baja td{color:var(--muted)}
+.barra{height:10px;border-radius:5px;background:var(--line);overflow:hidden;min-width:110px}
+.barra i{display:block;height:100%;background:var(--green)}
+.niveles{display:flex;flex-direction:column;gap:3px;min-width:170px;font-size:13px}
+.niveles div{display:grid;grid-template-columns:78px 1fr 44px;gap:6px;align-items:center}
+.mini{height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.hoy{background:var(--green-soft);color:var(--green)}
+.chip.semana{background:var(--mark-soft)}
+.chip.alerta{background:var(--coral-soft);color:var(--coral)}
+.chip.adm{background:var(--mark-soft)}
+.velo{position:fixed;inset:0;background:rgba(10,20,14,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.detalle{background:var(--paper);border-radius:18px;padding:22px;width:min(860px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+@media (max-width:700px){.cols{grid-template-columns:1fr}}
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.lista li{display:flex;gap:8px;align-items:baseline}
+.lista .v{width:20px;flex:none;text-align:center;font-weight:700}
+.lista li.si .v{color:var(--green)}
+.lista li.no{color:var(--muted)}
+.lista li.actual{font-weight:700}
+.grupo{display:flex;flex-direction:column;gap:6px}
+.entradas{font-variant-numeric:tabular-nums;font-size:15px;max-height:420px;overflow:auto}
+.vacio{color:var(--muted);padding:18px;text-align:center}
+</style>
+</head>
+<body>
+<div class="marco">
+  <header>
+    <div><h1>Panel de alumnos</h1><p class="muted" id="actualizado">Cargando…</p></div>
+    <div class="fila">
+      <button class="btn" id="bRecargar" type="button">↻ Actualizar</button>
+      <button class="btn" id="bAlumnos" type="button">Alumnos</button>
+      <button class="btn" id="bCurso" type="button">Curso</button>
+    </div>
+  </header>
+
+  <div class="error" id="error" hidden></div>
+
+  <section class="fichas" id="fichas" aria-label="Resumen"></section>
+
+  <section class="caja">
+    <div class="fila" style="justify-content:space-between">
+      <h2>Cada alumno</h2>
+      <label class="muted" style="font-size:15px"><input type="checkbox" id="verBajas"> Ver también los dados de baja</label>
+    </div>
+    <div class="tabla"><table>
+      <thead><tr><th>Alumno</th><th>Última entrada</th><th>Entradas<br>7 d · 30 d · total</th><th>Avance total</th><th>Por nivel</th><th>Va por</th><th>Último avance</th><th></th></tr></thead>
+      <tbody id="filas"><tr><td colspan="8" class="vacio">Cargando…</td></tr></tbody>
+    </table></div>
+    <p class="muted" style="font-size:14px">Una «entrada» es cada vez que el alumno abre el curso (si vuelve antes de 30 minutos, cuenta como la misma). Las entradas se apuntan desde el 1 de diciembre de 2026.</p>
+  </section>
+</div>
+
+<div class="velo" id="velo" hidden><div class="detalle" role="dialog" aria-modal="true" id="detalle"></div></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const client = supabase.createClient(EXCELFACIL.url, EXCELFACIL.clave);
+  const NIVELES = [['basico', 'Básico'], ['intermedio', 'Intermedio'], ['avanzado', 'Avanzado']];
+  let lecciones = [];   // [{t, nivel}] sacadas del propio curso
+  let alumnos = [];
+
+  const dia = 86400000;
+  function cuando(f) {
+    if (!f) return 'Nunca';
+    const d = new Date(f), hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    const dias = Math.floor((hoy - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / dia);
+    if (dias <= 0) return 'Hoy, ' + hora;
+    if (dias === 1) return 'Ayer, ' + hora;
+    if (dias < 7) return 'Hace ' + dias + ' días';
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function chipEntrada(f) {
+    if (!f) return '<span class="chip alerta">Nunca ha entrado</span>';
+    const dias = (Date.now() - new Date(f)) / dia;
+    if (dias < 1) return '<span class="chip hoy">Activo hoy</span>';
+    if (dias < 7) return '<span class="chip semana">Esta semana</span>';
+    if (dias > 14) return '<span class="chip alerta">Más de 2 semanas sin entrar</span>';
+    return '';
+  }
+  function fechaHora(f) { return new Date(f).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+
+  // La lista de lecciones sale del propio curso: así, si se añaden lecciones, el panel las cuenta solo.
+  function leerLecciones(html) {
+    const out = [];
+    for (const linea of html.split('\n')) {
+      const m = /^\s*\{ t: '((?:[^'\\]|\\.)*)'(.*)$/.exec(linea);
+      if (!m || /\beti:/.test(m[2])) continue;
+      const n = /nivel: '(\w+)'/.exec(m[2]);
+      out.push({ t: m[1].replace(/\\'/g, "'"), nivel: n ? n[1] : 'basico' });
+    }
+    return out;
+  }
+  function avanceDe(a) {
+    const hechas = new Set(a.hechas || []);
+    const por = {}; NIVELES.forEach(([k]) => por[k] = { hechas: 0, total: 0 });
+    lecciones.forEach(l => { por[l.nivel].total++; if (hechas.has(l.t)) por[l.nivel].hechas++; });
+    const hechasTot = lecciones.filter(l => hechas.has(l.t)).length;
+    return { por, hechas: hechasTot, total: lecciones.length, pct: lecciones.length ? Math.round(100 * hechasTot / lecciones.length) : 0 };
+  }
+
+  async function cargar() {
+    $('#error').hidden = true;
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) { location.replace('./'); return; }
+    const { data: yo } = await client.rpc('entrar');
+    if (!yo || !yo.es_admin) { $('#error').textContent = 'Esta pantalla es solo para quien administra el curso.'; $('#error').hidden = false; return; }
+    const [curso, panel] = await Promise.all([client.rpc('obtener_curso'), client.rpc('admin_panel')]);
+    if (panel.error) {
+      $('#error').textContent = /admin_panel/.test(panel.error.message) ? 'Falta preparar la base de datos para el panel (SQL 05).' : 'No se ha podido cargar el panel: ' + panel.error.message;
+      $('#error').hidden = false; return;
+    }
+    lecciones = curso.data ? leerLecciones(curso.data) : [];
+    alumnos = panel.data || [];
+    pintar();
+    $('#actualizado').textContent = 'Datos de ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' · ' + lecciones.length + ' lecciones en el curso';
+  }
+
+  function pintar() {
+    const verBajas = $('#verBajas').checked;
+    const estudiantes = alumnos.filter(a => !a.es_admin && a.activo);
+    const semana = estudiantes.filter(a => a.ultimo_acceso && Date.now() - new Date(a.ultimo_acceso) < 7 * dia).length;
+    const medio = estudiantes.length ? Math.round(estudiantes.reduce((s, a) => s + avanceDe(a).pct, 0) / estudiantes.length) : 0;
+    const dormidos = estudiantes.filter(a => !a.ultimo_acceso || Date.now() - new Date(a.ultimo_acceso) > 14 * dia).length;
+    $('#fichas').innerHTML = [
+      [estudiantes.length, 'alumnos activos'],
+      [semana, 'han entrado esta semana'],
+      [medio + ' %', 'avance medio del curso'],
+      [dormidos, 'llevan más de 2 semanas sin entrar (o nunca)']
+    ].map(([n, t]) => `<div class="ficha"><div class="n">${n}</div><div class="t">${t}</div></div>`).join('');
+
+    const lista = alumnos.filter(a => verBajas || a.activo);
+    if (!lista.length) { $('#filas').innerHTML = '<tr><td colspan="8" class="vacio">Todavía no hay alumnos.</td></tr>'; return; }
+    $('#filas').innerHTML = lista.map(a => {
+      const av = avanceDe(a);
+      const niv = NIVELES.map(([k, n]) => { const p = av.por[k]; const pc = p.total ? Math.round(100 * p.hechas / p.total) : 0;
+        return `<div><span>${n}</span><span class="mini"><i style="width:${pc}%;background:var(--${k})"></i></span><span class="num">${p.hechas}/${p.total}</span></div>`; }).join('');
+      return `<tr class="${a.activo ? '' : 'baja'}">
+        <td><b>${esc(a.nombre)}</b> ${a.es_admin ? '<span class="chip adm">Administrador</span>' : ''}${a.activo ? '' : ' <span class="chip alerta">De baja</span>'}<div class="muted" style="font-size:14px">${esc(a.email)}</div></td>
+        <td>${cuando(a.ultimo_acceso)}<div>${a.es_admin ? '' : chipEntrada(a.ultimo_acceso)}</div></td>
+        <td class="num">${a.entradas_7d} · ${a.entradas_30d} · ${a.entradas_total}</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="barra"><i style="width:${av.pct}%"></i></div><b class="num">${av.pct} %</b></div><div class="muted num" style="font-size:14px">${av.hechas} de ${av.total} lecciones</div></td>
+        <td><div class="niveles">${niv}</div></td>
+        <td>${a.ultima ? esc(a.ultima) : '<span class="muted">—</span>'}</td>
+        <td>${cuando(a.ultima_actividad)}</td>
+        <td><button class="btn" type="button" data-ver="${a.user_id}">Ver detalle</button></td></tr>`;
+    }).join('');
+  }
+
+  async function verDetalle(id) {
+    const a = alumnos.find(x => x.user_id === id); if (!a) return;
+    const hechas = new Set(a.hechas || []), av = avanceDe(a);
+    const grupos = NIVELES.map(([k, n]) => {
+      const ls = lecciones.filter(l => l.nivel === k);
+      return `<div class="grupo"><h3>Nivel ${n.toLowerCase()} · ${av.por[k].hechas} de ${av.por[k].total}</h3><ol class="lista">${ls.map(l =>
+        `<li class="${hechas.has(l.t) ? 'si' : 'no'}${a.ultima === l.t ? ' actual' : ''}"><span class="v">${hechas.has(l.t) ? '✓' : '·'}</span><span>${esc(l.t)}${a.ultima === l.t ? ' ← va por aquí' : ''}</span></li>`).join('')}</ol></div>`;
+    }).join('');
+    $('#detalle').innerHTML = `<div class="fila" style="justify-content:space-between"><div><h2>${esc(a.nombre)}</h2><p class="muted">${esc(a.email)} · alta el ${new Date(a.creado_at).toLocaleDateString('es-ES')}</p></div><button class="btn" type="button" id="cerrar">Cerrar</button></div>
+      <p><b>${av.pct} %</b> del curso (${av.hechas} de ${av.total} lecciones) · Última entrada: <b>${cuando(a.ultimo_acceso)}</b> · Último avance: <b>${cuando(a.ultima_actividad)}</b></p>
+      <div class="cols"><div style="display:flex;flex-direction:column;gap:14px">${grupos}</div>
+      <div class="grupo"><h3>Sus entradas</h3><div class="entradas" id="entradas">Cargando…</div></div></div>`;
+    $('#velo').hidden = false; $('#cerrar').focus();
+    $('#cerrar').onclick = () => { $('#velo').hidden = true; };
+    const { data, error } = await client.rpc('admin_accesos', { p_user: id });
+    $('#entradas').innerHTML = error ? 'No se han podido cargar.' : (data && data.length
+      ? '<ol class="lista">' + data.map(x => `<li><span class="v">·</span><span>${fechaHora(x.at)}</span></li>`).join('') + '</ol>'
+      : '<span class="muted">Todavía ninguna (se apuntan desde el 1 de diciembre de 2026).</span>');
+  }
+
+  $('#filas').addEventListener('click', e => { const b = e.target.closest('[data-ver]'); if (b) verDetalle(b.dataset.ver); });
+  $('#velo').addEventListener('click', e => { if (e.target === $('#velo')) $('#velo').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#velo').hidden = true; });
+  $('#verBajas').onchange = pintar;
+  $('#bRecargar').onclick = cargar;
+  $('#bAlumnos').onclick = () => { location.href = 'admin.html'; };
+  $('#bCurso').onclick = () => { location.href = './'; };
+  cargar();
+})();
+</script>
+</body>
+</html>

@@ -60,7 +60,7 @@ tr.baja td{color:var(--muted)}
 <div class="marco">
   <header>
     <div><h1>Alumnos del curso</h1><p class="sub" id="quien" style="color:var(--muted)"></p></div>
-    <div class="fila"><button class="btn" id="bCurso" type="button">← Volver al curso</button><button class="btn" id="bSalir" type="button">Salir</button></div>
+    <div class="fila"><button class="btn principal" id="bPanel" type="button">📊 Panel de alumnos</button><button class="btn" id="bCurso" type="button">← Volver al curso</button><button class="btn" id="bSalir" type="button">Salir</button></div>
   </header>
 
   <div class="error" id="errorGeneral" hidden></div>
@@ -238,6 +238,7 @@ tr.baja td{color:var(--muted)}
     cargar();
   });
   $('#bCurso').onclick = () => { location.href = './'; };
+  $('#bPanel').onclick = () => { location.href = 'panel.html'; };
   $('#bSalir').onclick = async () => { await client.auth.signOut(); location.replace('./'); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#velo').hidden = true; });
   arrancar();
